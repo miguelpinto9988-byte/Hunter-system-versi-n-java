@@ -786,8 +786,10 @@ function chooseCombined3880(p,kind,seed,logs,date,usedBases,tracker,weekIndex){
   if(!seen.has(x.id)){result.push(x);seen.add(x.id);}
  }
  if(!result.length)return {items:[],blocked:'No hay ejercicios compatibles con el equipamiento marcado y las restricciones declaradas.',requested:kind};
- for(const item of result){const ex=E.byId(item.id);if(ex)tracker?.add?.(date,ex,item.sets);}
- return {items:result,effective:kind,requested:kind,substituted:false,count:result.length,mixedEquipment3880:true};
+ const unified=root.HunterUnifiedProgress39?.applyItems?.(result,{profile:p,logs,date,kind,status});
+ const finalItems=unified?.items||result;
+ for(const item of finalItems){const ex=E.byId(item.id);if(ex)tracker?.add?.(date,ex,item.sets);}
+ return {items:finalItems,effective:kind,requested:kind,substituted:false,count:finalItems.length,mixedEquipment3880:true,progression39:unified?.progress||null};
 }
 function choose(p,kind,seed,logs={},date=E.dateKey(),usedBases=new Set(),tracker=null,weekIndex=0){
  if(Array.isArray(p?.equipmentModes3880)&&!p.__singleMode3880)
@@ -839,18 +841,22 @@ function choose(p,kind,seed,logs={},date=E.dateKey(),usedBases=new Set(),tracker
    const pat=root.HunterTraining387?.pattern?.(next);if(pat)patternCounts[pat]=(patternCounts[pat]||0)+1;
  }
  const category51=root.HunterCategoryProgress51?.categoryOfItems(selected,effective,dailyFocus)||null;
- const items=selected.map(e=>{const basic=dose(e,p,effective,status,fb,date);
-   const adjusted=root.HunterTraining387?.dose?.(e,p,effective,status,fb,date,basic,weeklyLoad)||basic;
-   const classified=root.HunterMetadata3812?.dose?.(e,p,effective,status,fb,date,adjusted)||adjusted;
-   const legacy=root.HunterProgress3815?.dose?.(e,p,effective,status,fb,date,classified,weekIndex,logs)||classified;
-   const finalDose=root.HunterUnified3827?.dose?.(e,p,effective,status,fb,date,legacy,weekIndex,logs,basic)||legacy;const roleDose=root.HunterGroups49.adjustDose(e,p,effective,finalDose,{status,feedback:fb,logs,date});return root.HunterCatalog46?.cap(e,p,roleDose,{status,feedback:fb,logs,date})||roleDose;});
- const calculated=root.HunterCategoryProgress51?.adjustItems(items,{profile:p,logs,date,category:category51,status,kind:effective});
- const resultItems=(calculated?.items||items).map(item=>root.HunterLevel3851?.dose(item,E.byId(item.id),levelContext)||item);
+ // V39 es el único decisor de incrementos. Los motores anteriores calculan el
+ // volumen de referencia, compatibilidad y límites; no suman avances en cadena.
+ const baseFeedback={...fb,canProgress:false};
+ const items=selected.map(e=>{const basic=dose(e,p,effective,status,baseFeedback,date);
+   const adjusted=root.HunterTraining387?.dose?.(e,p,effective,status,baseFeedback,date,basic,weeklyLoad)||basic;
+   const classified=root.HunterMetadata3812?.dose?.(e,p,effective,status,baseFeedback,date,adjusted)||adjusted;
+   const roleDose=root.HunterGroups49.adjustDose(e,p,effective,classified,{status,feedback:baseFeedback,logs,date});
+   return root.HunterCatalog46?.cap(e,p,roleDose,{status,feedback:baseFeedback,logs,date})||roleDose;});
+ const prepared=items.map(item=>root.HunterLevel3851?.dose(item,E.byId(item.id),levelContext)||item);
+ const unified=!p.__singleMode3880&&root.HunterUnifiedProgress39?.applyItems?.(prepared,{profile:p,logs,date,category:category51,status,kind:effective});
+ const resultItems=unified?.items||prepared;
  for(const item of resultItems){const e=byId.get(item.id);if(e)tracker?.add?.(date,e,item.sets);}
- return {items:resultItems,effective,requested:kind,substituted:effective!==kind,count:resultItems.length,progression51:calculated?.progress||null,level3851:levelContext?{profileTier:levelContext.profileTier,ceiling:levelContext.ceiling,preview:levelContext.preview,reason:levelContext.failure.why,quota:root.HunterLevel3851.idealQuota(levelContext,count)}:null};
+ return {items:resultItems,effective,requested:kind,substituted:effective!==kind,count:resultItems.length,progression39:unified?.progress||null,level3851:levelContext?{profileTier:levelContext.profileTier,ceiling:levelContext.ceiling,preview:levelContext.preview,reason:levelContext.failure.why,quota:root.HunterLevel3851.idealQuota(levelContext,count)}:null};
 }
 function planKey(p,logs,today){const past=recent(logs,today,90).map(([d,l])=>[d,l.complete,l.pain,l.fatigue,l.rpe,l.manual,l.kind,String(l.note||'').slice(0,500),(l.items||[]).map(x=>[x.id,(x.actual||[]).map(a=>!!a.done)])]);
- return VERSION+'|'+profileKey(p)+'|'+today+'|'+hash(asJSON(past)).toString(36);
+ return VERSION+'|V39|'+profileKey(p)+'|'+today+'|'+hash(asJSON(past)).toString(36);
 }
 function patch(c,p,logs={},today=E.dateKey()){
  if(!c?.days?.length||!p||!S.valid(p))return 0;
@@ -870,7 +876,7 @@ function patch(c,p,logs={},today=E.dateKey()){
   }
   if(d.dynamicKey381===key&&d.dynamic381&&d.items?.length)continue;
   const res=choose(p,kind,profileKey(p)+'|'+d.date+'|'+c.index,logs,d.date,groupUsed,tracker,segment);
-  d.kind=kind;d.scheduleChoice=selected;d.items=res.items;d.tasks=[];d.dynamic381=true;d.dynamicKey381=key;d.progression51=res.progression51||null;
+  d.kind=kind;d.scheduleChoice=selected;d.items=res.items;d.tasks=[];d.dynamic381=true;d.dynamicKey381=key;d.progression51=res.progression51||null;d.progression39=res.progression39||null;
   const shownKind=kind==='strength'?({lower:'Tren inferior',core:'Tren central'}[p?.weekFocus?.[S.weekday(d.date)]]||'Tren superior'):SPANISH[kind];
   d.title=shownKind+(res.substituted?' · alternativa de '+SPANISH[res.effective]:' · plan dinámico');
   if(res.blocked){d.title=SPANISH[kind]+' · requiere revisión';d.blocked381=res.blocked;d.blocked378=res.blocked;
@@ -881,6 +887,7 @@ function patch(c,p,logs={},today=E.dateKey()){
    'Generado bajo demanda desde demostraciones 2D existentes, sin rutinas combinatorias precargadas.'+
    (res.progression51?.lastScore?(' Progresión '+res.progression51.label+': esfuerzo '+res.progression51.lastScore+'/10, '+
     ({repeticiones_o_tiempo:'pequeño ajuste de repeticiciones/tiempo',una_serie:'una serie adicional controlada',reduccion_suave:'reducción moderada',mantener:'mantener dosis'}[res.progression51.action]||'mantener dosis')+'.'):'');
+   if(res.progression39?.summary)d.planningNote+=' '+res.progression39.summary;
    if(risk){d.adapted378=true;d.adaptation379='37.9';d.originalCategory378=SPANISH[kind];}
    for(const item of res.items){const ex=byId.get(item.id);if(ex)groupUsed.add(root.HunterGroups49.family(ex));}
   }
