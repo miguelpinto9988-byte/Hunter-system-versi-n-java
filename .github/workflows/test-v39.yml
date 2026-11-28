@@ -1,0 +1,24 @@
+name: Hunter V39 - Pruebas del motor
+on:
+  pull_request:
+    paths:
+      - 'apk_contents/assets/hunter-unifiedprogress-v39.js'
+      - 'apk_contents/assets/hunter-bundle3874-10.js'
+      - 'test-v39.js'
+      - '.github/workflows/test-v39.yml'
+  push:
+    branches:
+      - feature/unified-progression-v39
+jobs:
+  prueba-arbitro:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check apk_contents/assets/hunter-bundle3874-10.js
+      - run: node --check apk_contents/assets/hunter-unifiedprogress-v39.js
+      - run: node test-v39.js
