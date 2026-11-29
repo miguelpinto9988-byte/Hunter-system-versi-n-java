@@ -7,6 +7,7 @@
  const E=root.Engine,A=root.Adapt,rows=root.HunterGroupRows49;
  if(!E||!A||rows?.length!==1200)throw Error('38.49: faltan metadatos de planificación');
  const labels=Object.freeze({upper:'Tren superior',lower:'Tren inferior',core:'Tren central',cardio:'Cardio',mobility:'Movilidad y activación'});
+ const archivedCatalogIds49=new Set(["seatedcalf_slow","seatedcalf_pause","seatedhip_slow","seatedhip_pause","toelift_slow","toelift_pause","seatedheel_slow","seatedheel_pause","seatedside_slow","seatedside_pause","seatedturn_slow","seatedturn_pause","seatedreach_slow","seatedreach_pause","elbowmob_slow","elbowmob_pause","forearmmob_slow","forearmmob_pause","wristmob_slow","wristmob_pause","fingers_slow","fingers_pause","heeltoe_slow","heeltoe_pause"]);
  const byId=new Map(),families=new Map();
  for(const [id,group,role,pattern,family,level,impact,conditioning]of rows){
   const m=Object.freeze({id,group,role,pattern,family,level,impact,conditioning,
@@ -73,7 +74,7 @@
  function selectionPool(entries,selected,count,ctx){
   // No power/impact during reduced weeks, after recent impact, or twice in a
   // session. Never turn ankle activation into a substitute squat.
-  let list=entries.filter(e=>ctx.ready||!power(e)&&!impact(e));
+  let list=entries.filter(e=>!archivedCatalogIds49.has(e.id)&&(ctx.ready||!power(e)&&!impact(e)));
   if(selected.some(e=>power(e)||impact(e)))list=list.filter(e=>!power(e)&&!impact(e));
   if(!list.length)return [];
   const powerSlots=ctx.kind==='cardio'?count>=2:count>=3&&['lower','general'].includes(ctx.type);
@@ -155,6 +156,7 @@
  const byGroup=k=>(partitions.get(k)||[]).slice();
  root.HunterGroups49=Object.freeze({version:'38.49',labels,classify,level,matches,inKind,eligible,reasons,byGroup,
   power,impact,family,reduced,context,powerReady,selectionPool,score,adjustDose,phase,
-  inventory:()=>({total:byId.size,groups:Object.fromEntries(Object.keys(labels).map(k=>[k,[...byId.values()].filter(m=>m.group===k).length]))})});
+  archivedCatalogIds:()=>[...archivedCatalogIds49],isArchived:e=>archivedCatalogIds49.has(typeof e==='string'?e:e?.id),
+  inventory:()=>({total:byId.size,archived:archivedCatalogIds49.size,groups:Object.fromEntries(Object.keys(labels).map(k=>[k,[...byId.values()].filter(m=>m.group===k).length]))})});
  root.HunterCatalog46=Object.freeze({...root.HunterCatalog46,version:'38.49',byGroup,groups:labels});
 })(window);
