@@ -19,6 +19,20 @@ Esta versión integra el árbitro V39 con inventario de mancuernas, memoria de c
 - No se mezclan cargas de distintas máquinas ni peso por mancuerna con peso total.
 - Las sesiones terminadas no se sobrescriben.
 
-## Estado
+## Estado de JavaScript y APK
 
-Código fuente integrado y tests unitarios. **No es una APK compilada**. Quedan pendientes pruebas de instalación real, interfaz completa y firma APK.
+La rama `main` contiene el motor JavaScript V39/V40 y las pruebas. Se reconstruyó **fuera del repositorio** una APK Android WebView V40 con el mismo contenido JavaScript:
+- Nombre de archivo: `HunterSystem_V40_JavaScript_Instalacion_Paralela.apk`.
+- Identificador independiente: `com.huntersystem.p40` (no reemplaza versiones previas ni migra automáticamente sus datos).
+- Versión visible en el manifiesto: `40.00`.
+- SHA-256: `92aab2a1304245cf52c6b376983c4d399205146488935b282613459616583630`.
+- Firma APK v2 RSA SHA-256 verificada con un segundo analizador; 4.264 archivos ZIP íntegros y 399 entradas STORED alineadas.
+- Pruebas JavaScript locales: V39 16/16 y V40 24/24.
+
+La APK de aproximadamente 165 MB **no se encuentra alojada en GitHub main**; se entregó en la conversación que realizó el empaquetado. La clave de firma generada para esa APK no sustituye una identidad de firma estable de publicación.
+
+**Pendiente**: comprobar instalación y funcionamiento en un dispositivo Android. La firma diferente impide garantizar actualizaciones sobre aplicaciones existentes con el mismo identificador.
+
+## Rama principal y experimentos Kotlin
+
+`main` sigue siendo el proyecto **JavaScript sobre Android WebView**, no una migración a Kotlin. Las pruebas Kotlin antiguas existen en ramas separadas; no están incluidas en `main` ni en la APK JavaScript V40.
