@@ -15,6 +15,7 @@ const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const dateOk=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);
 const modes=p=>Array.isArray(p?.equipmentModes3880)?p.equipmentModes3880:[p?.equipment==='db'?'db':p?.equipment==='gym'?'gym':'body'];
 function inventory(profile={}){
+ profile=profile??{};
  const raw=profile.loadInventory40||{};
  const legacy=num(profile.load);
  const dumbbells=distinct(raw.dumbbells?.length?raw.dumbbells:legacy?[legacy]:[]);
@@ -126,7 +127,7 @@ function profilePanel(html){
  if(typeof html!=='string'||html.includes('class="hunter-load40"'))return html;
  const wrap=doc.createElement('div');wrap.innerHTML=html;
  const form=wrap.querySelector('#profileForm');if(!form)return html;
- const profile=root.state?.profile||(typeof state!=='undefined'?state?.profile:{}),inv=inventory(profile);
+ const profile=root.state?.profile??(typeof state!=='undefined'?state?.profile:null)??{},inv=inventory(profile);
  const block=doc.createElement('fieldset');block.className='hunter-load40';
  block.innerHTML='<legend>Pesos disponibles · Hunter V40</legend>'+
   '<p class="footnote">Registra una sola vez los kilos <b>por mancuerna</b>. No es tu fuerza máxima; son los pesos que realmente tienes disponibles.</p>'+
