@@ -70,8 +70,13 @@ function readyForNext(hist,ex){
   const q=x.log?.afterFeedback3870||{};
   const grade=H.effectiveScore(x.log,ex.id)?.value;
   const discomfort=x.log.fatigue||x.log.pain||['pain','discomfort','tired'].includes(q.symptom)||q.readiness==='tired';
-  return !discomfort&&grade!==null&&grade<=3&&
-   x.records.every(a=>a.value>=limit)&&x.records.length>=1;
+  const matching=x.log.items?.filter(item=>item.id===ex.id&&!item.archivedProfile3829)||[];
+  const fullyCompleted=matching.length>0&&matching.every(item=>
+   Number.isInteger(Number(item.sets))&&Number(item.sets)>=1&&
+   Array.isArray(item.actual)&&item.actual.length>=Number(item.sets)&&
+   item.actual.slice(0,Number(item.sets)).every(a=>a.done===true&&num(a.value)!==null&&Number(a.value)>=limit));
+  return !discomfort&&grade!==null&&grade<=3&&fullyCompleted&&
+   x.records.every(a=>a.value>=limit);
  });
 }
 function progressItem(item,{profile={},logs={},date}={}){

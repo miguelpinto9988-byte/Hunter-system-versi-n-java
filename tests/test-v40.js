@@ -25,6 +25,12 @@ test('No convierte kg legacy sin unidad declarada en referencia confirmada',()=>
 test('Pide corroboración si distintas series tienen kg incompatibles',()=>{const [date,l]=log('2026-11-24','row',4);l.items[0].actual[0].kg=7;l.items[0].actual[1].kg=6;assert.equal(calculate('row',{[date]:l}).loadProgress40.currentKg,null)});
 test('Siguiente escalón solo con dos sesiones cómodas al límite',()=>{const x=calculate('row',asLogs(log('2026-11-20','row',4),log('2026-11-24','row',4)));assert.equal(x.loadProgress40.nextKg,6);assert.equal(x.plannedKg40,4)});
 test('No asciende sin completar rango superior',()=>{const x=calculate('row',asLogs(log('2026-11-20','row',4,8),log('2026-11-24','row',4,8)));assert.equal(x.loadProgress40.nextKg,null)});
+test('No propone subir la carga con una serie pendiente',()=>{
+ const a=log('2026-11-20','row',4),b=log('2026-11-24','row',4);
+ b[1].items[0].actual[1].done=false;
+ const x=calculate('row',asLogs(a,b));
+ assert.equal(x.loadProgress40.nextKg,null);
+});
 test('No asciende si últimas cargas no coinciden',()=>{const x=calculate('row',asLogs(log('2026-11-20','row',4),log('2026-11-24','row',6)));assert.equal(x.loadProgress40.nextKg,null)});
 test('No asciende si se informa esfuerzo alto',()=>{const x=calculate('row',asLogs(log('2026-11-20','row',4),log('2026-11-24','row',4,12,9)));assert.equal(x.loadProgress40.nextKg,null)});
 test('No asciende si se informa cansancio',()=>{const x=calculate('row',asLogs(log('2026-11-20','row',4),log('2026-11-24','row',4,12,2,{fatigue:true})));assert.equal(x.loadProgress40.nextKg,null)});
