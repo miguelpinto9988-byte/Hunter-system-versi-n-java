@@ -1,0 +1,8 @@
+/* Hunter System V40: edición compacta de inventario y carga recordada. */
+.hunter-load40,.hunter-load40-feedback{border:1px solid var(--border,#64748b55);border-radius:14px;padding:16px;margin:12px 0;display:grid;gap:12px}
+.hunter-load40[hidden]{display:none}
+.hunter-load40 label,.hunter-load40-feedback label{display:grid;gap:6px}
+.hunter-load40 input[type=text],.hunter-load40-feedback input[type=number]{max-width:100%;padding:10px}
+.hunter-load40 .load40-pair,.hunter-load40-feedback .load40-pair{display:flex;gap:8px;align-items:center}
+.hunter-load40-feedback details{margin:8px 0}.hunter-load40-feedback details label{margin-top:12px}
+.load40-last{opacity:.75;display:block;margin-bottom:8px}

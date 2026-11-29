@@ -1,0 +1,7 @@
+.progress39-fields{border:1px solid var(--line,#6665);border-radius:12px;padding:12px;margin:14px 0}
+.progress39-fields legend{font-weight:700;padding:0 5px}
+.progress39-fields .progress39-group{padding:8px 0;border-bottom:1px solid var(--line,#6663);display:grid;gap:8px}
+.progress39-fields .progress39-group:last-child{border-bottom:0}
+.progress39-fields select{display:block;width:100%;margin-top:4px}
+.progress39-fields .progress39-symptom{display:flex;gap:8px;align-items:center}
+.progress39-fields details{margin:8px 0}.progress39-fields summary{cursor:pointer;font-weight:600}
